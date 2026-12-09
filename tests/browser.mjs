@@ -10,10 +10,11 @@ const files={'/':'index.html','/workshop.js':'workshop.js','/workshop.css':'work
 const server=http.createServer(async(req,res)=>{try{const name=files[new URL(req.url,'http://localhost').pathname];if(!name){res.writeHead(404).end();return}res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html');res.end(await fs.readFile(new URL('../'+name,import.meta.url)))}catch(e){res.writeHead(500).end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
-const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+root,'--window-size=1440,1050','about:blank'],{stdio:'ignore'});
+const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+root,'--window-size=1440,1050','about:blank'],{stdio:['ignore','ignore','pipe']});
+let chromeErrors='';chrome.stderr.on('data',d=>{chromeErrors+=d.toString();if(chromeErrors.length>6000)chromeErrors=chromeErrors.slice(-6000)});
 let ws;
 try{
-  let port;for(let i=0;i<100;i++){try{port=Number((await fs.readFile(path.join(root,'DevToolsActivePort'),'utf8')).split('\n')[0]);break}catch{await sleep(100)}}assert(port,'Chrome did not start');
+  let port;for(let i=0;i<300;i++){try{port=Number((await fs.readFile(path.join(root,'DevToolsActivePort'),'utf8')).split('\n')[0]);break}catch{await sleep(100)}}assert(port,'Chrome did not start: '+chromeErrors);
   const target=await (await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'})).json();
   ws=new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
