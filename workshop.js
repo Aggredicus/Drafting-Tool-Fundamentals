@@ -60,6 +60,150 @@ function goldenPolygon(n){let v=verts(n),top=v[0],right=P(555,270),m=M(O,right),
 {let a=P(350,360),b=P(550,360),m=M(a,b),h=P(450,155),r=D(a,h);lesson(W,'Isosceles star-point panel','Construct a symmetric triangular panel from a base and two equal slant edges.',[seg(a,b),pt(a,'A'),pt(b,'B'),seg(P(110,90),P(110+r,90)),txt(P(110,74),'Given slant edge')],[circle(a,r,'Transfer the slant length',[],'construction',[P(110,90),P(110+r,90)]),circle(b,r,'Repeat the same opening',[pt(h,'T')],'construction',[a,h]),line(a,h,'Trace first slant edge'),line(b,h,'Trace second slant edge'),line(h,m,'Draw the symmetry axis',[pt(m,'M')],'construction')],'AT = BT; TM ⟂ AB','The equal-circle intersections establish a symmetric triangular face. A pyramid net uses one such panel per base edge; each adjoining radial edge must have the same length.','Moravian lanterns','Construct repeatable triangular pyramid panels; use the companion school for complete polyhedral nets.');}
 {let a=P(260,365),b=P(500,365),c=P(420,205),scale=1.5,bb=lerp(a,b,scale),cc=lerp(a,c,scale),dir=U(sub(c,b)),base=add(bb,mul(perp(dir),85));lesson(W,'Enlarge a figure by similarity','Build a 3:2 scale drawing by transferring a ratio on a ray.',[seg(a,b),seg(b,c),seg(c,a),pt(a,'A'),pt(b,'B'),pt(c,'C')],[...bisect(a,b,155,'M'),circle(b,D(a,b)/2,'Extend AB by half its length',[pt(bb,'B′')],'construction',[a,M(a,b)]),line(a,cc,'Extend the second ray',[],'construction'),square(bb,add(bb,mul(dir,85)),base,'Set the perpendicular reference',[],'construction'),square(bb,base,cc,'Draw the parallel to BC',[pt(cc,'C′')]),line(a,bb,'Trace enlarged baseline'),line(a,cc,'Trace enlarged ray')],'AB′/AB = AC′/AC = 3/2','A line parallel to BC intersects the two rays from A in proportional distances. The auxiliary square direction is guided.','Map and paper-model scaling','Enlarge a plan while preserving its angles and proportions.');}
 }
+
+/* Sacred geometry studio: modern guided reconstructions; exact Euclidean coordinates.
+   The circle lattice and conventional names are documented in MathWorld, Flower of Life.
+   No claim of an ancient origin or scientific/spiritual efficacy is made. */
+{
+const G='07 · Sacred geometry — circles',S='08 · Sacred geometry — stars',Q='09 · Sacred geometry — proportion & pattern';
+const o=P(450,270),r=95,top=polar(o,r,-Math.PI/2);
+const ring=(n,R=r,c=o,offset=-Math.PI/2)=>Array.from({length:n},(_,i)=>polar(c,R,offset+i*TAU/n));
+const init=[pt(o,'O'),pt(top,'1')];
+const mark=(p,n)=>pt(p,n);
+const aux=(a,b,t,marks=[])=>line(a,b,t,marks,'construction');
+const resultCircle=(a,R,t,marks=[],ref=null)=>circle(a,R,t,marks,'result',ref);
+const edges=(v,step=1,title='Join vertices')=>{const seen=new Set(),ops=[];for(let i=0;i<v.length;i++){const j=(i+step)%v.length,k=[i,j].sort((a,b)=>a-b).join(':');if(i===j||seen.has(k))continue;seen.add(k);ops.push(line(v[i],v[j],title+' '+(i+1)+'–'+(j+1)))}return ops};
+function addPattern(group,title,summary,initial,ops,formula,why,application,context){lesson(group,title,summary,initial,ops,formula,why,application,context);lessons.at(-1).sacred=true}
+function vertices(n,R=r,c=o){
+ const v=ring(n,R,c),a=v[0],right=polar(c,R,0),bottom=polar(c,R,Math.PI/2),left=polar(c,R,Math.PI);
+ let ops=[circle(c,R,'Establish the reference circle',[], 'construction')];
+ if(n===5||n===10){
+  const m=M(c,right),nn=P(m[0]-D(m,a),m[1]),ref=n===5?[a,nn]:[c,nn];
+  ops.push(aux(a,bottom,'Draw the vertical diameter',[pt(bottom)]),square(c,bottom,right,'Construct a perpendicular radius',[pt(right)],'construction'),...bisect(c,right,R*.72,'M').map(x=>({...x,style:'construction'})),circle(m,D(m,a),'Locate the golden-ratio chord',[pt(nn,'N')],'construction',[m,a]),...walk(v,D(...ref),ref));
+ }else if([4,8,16].includes(n)){
+  ops.push(aux(a,bottom,'Draw the vertical diameter',[pt(bottom)]),square(c,bottom,right,'Construct the second radius',[pt(right)],'construction'),aux(right,left,'Complete the second diameter',[pt(left)]));
+  for(let k=4;k<n;k*=2){let vv=ring(k,R,c);for(let i=0;i<k;i++){const p=vv[i],q=vv[(i+1)%k],z=sub(add(p,q),c),mid=polar(c,R,-Math.PI/2+(i+.5)*TAU/k);ops.push(circle(p,R,'Swing equal arc from sector endpoint'),circle(q,R,'Intersect the equal arcs',[pt(z)]),aux(c,z,'Bisect the sector to locate its midpoint',[pt(mid)]))}}
+ }else{
+  const h=ring(6,R,c);ops.push(...walk(h,R,[c,a]));for(let k=6;k<n;k*=2){let vv=ring(k,R,c);for(let i=0;i<k;i++){const p=vv[i],q=vv[(i+1)%k],z=sub(add(p,q),c),mid=polar(c,R,-Math.PI/2+(i+.5)*TAU/k);ops.push(circle(p,R,'First equal-radius sector circle'),circle(q,R,'Find the second intersection',[pt(z)]),aux(c,z,'Bisect the sector',[pt(mid)]))}}
+ }
+ return {v,ops};
+}
+function lattice(radius,N,keep=()=>true){
+ const base=P(450,270),a=polar(base,radius,0),pts=[];
+ for(let i=-N;i<=N;i++)for(let j=-N;j<=N;j++)if(Math.max(Math.abs(i),Math.abs(j),Math.abs(i+j))<=N)pts.push({i,j,p:add(base,[radius*(i+j/2),radius*Math.sqrt(3)*j/2])});
+ const start=pts.find(x=>x.i===0&&x.j===0),first=pts.find(x=>x.i===1&&x.j===0),known=new Set([start,first]),drawn=[],ops=[];
+ while(drawn.length<pts.length){
+  const next=pts.find(x=>known.has(x)&&!drawn.includes(x));if(!next)throw Error('Unreachable triangular-lattice center');
+  drawn.push(next);const marks=[];
+  for(const p of pts)if(!known.has(p)&&drawn.filter(q=>Math.abs(D(p.p,q.p)-radius)<1e-6).length>=2){known.add(p);marks.push(pt(p.p))}
+  ops.push(circle(next.p,radius,'Draw equal circle at lattice center '+drawn.length,marks,keep(next)?'result':'construction',drawn.length===1?null:[base,a]));
+ }
+ return {initial:[pt(base,'O'),pt(a,'A')],ops,pts:drawn};
+}
+function circlePattern(title,N,summary,formula,why,keep){const l=lattice(N===1?110:N===2?76:57,N,keep);addPattern(G,title,summary,l.initial,l.ops,formula,why,'Radial gardens & geometric ornament','Repeat the same compass opening to create a hexagonally symmetric pattern.')}
+{
+ const a=P(390,270),b=P(510,270),R=D(a,b),p=polar(a,R,-Math.PI/3),q=polar(a,R,Math.PI/3);
+ addPattern(G,'Vesica piscis','Two equal circles through one another’s centers.',[pt(a,'A'),pt(b,'B')],[resultCircle(a,R,'Draw the first circle'),resultCircle(b,R,'Draw the second circle',[pt(p,'P'),pt(q,'Q')],[a,b])],'Lens height = √3 r','The two intersections and the centers form equilateral triangles.','Lens-shaped beds & ornamental arches','The shared lens is bounded by two equal circular arcs.');
+ addPattern(G,'Three-circle rosette','Add a circle at the upper intersection of the vesica.',[pt(a,'A'),pt(b,'B')],[resultCircle(a,R,'First circle'),resultCircle(b,R,'Second circle',[pt(p,'C')],[a,b]),resultCircle(p,R,'Third circle',[],[a,b])],'AB = BC = CA = r','All three centers are the vertices of an equilateral triangle.','Threefold radial design','The arrangement has threefold rotational symmetry.');
+}
+circlePattern('Seed of Life — seven circles',1,'One central circle and six surrounding circles.','1 + 6 = 7','Neighboring circle centers are exactly one radius apart; equal-circle intersections generate the triangular lattice.');
+circlePattern('Flower of Life — nineteen circles',2,'Extend the seed by a complete second hexagonal ring.','1 + 6 + 12 = 19','The centers occupy a hexagonal patch of a triangular lattice; no clipping circle is assumed.');
+circlePattern('Extended Flower of Life — 37 circles',3,'Continue the same compass opening through a third ring.','1 + 6 + 12 + 18 = 37','The kth shell adds 6k lattice centers; each new center is found at an intersection of two already drawn circles.');
+{
+ const l=lattice(53,4,()=>false),c=P(450,270),centers=[c,...ring(6,106,c,0),...ring(6,212,c,0)],R=53;
+ const ops=[...l.ops.map(x=>({...x,style:'construction'})),...centers.map((p,i)=>resultCircle(p,R,'Draw Fruit circle '+(i+1),[],[c,polar(c,R,0)]))];
+ addPattern(G,'Fruit of Life — thirteen circles','Select the center and two sixfold radial rings from a larger equal-circle lattice.',l.initial,ops,'1 + 6 + 6 = 13','The selected centers are 2r and 4r from the origin; each outer circle touches its corresponding inner circle. This is one common modern Fruit of Life convention.','Tangent-circle composition','The preliminary lattice locates every selected center without estimating angles.');
+ const met=[...ops];for(let i=0;i<centers.length;i++)for(let j=i+1;j<centers.length;j++)met.push(line(centers[i],centers[j],'Connect centers '+(i+1)+' and '+(j+1)));
+ addPattern(G,'Metatron’s Cube — complete graph','Connect every pair of the thirteen Fruit of Life centers.',l.initial,met,'13 × 12 / 2 = 78 segments','This modern named pattern is a planar drawing of the complete graph K₁₃; overlapping collinear segments are retained as separate construction operations.','Network geometry','Explore the difference between a planar depiction and the three-dimensional solids it may suggest.');
+}
+{
+ const v=ring(4,80,o),ops=vertices(4,80).ops;
+ for(const p of v)ops.push(resultCircle(p,80,'Repeat compass opening at quadrant point',[],[o,v[0]]));
+ addPattern(G,'Fourfold circle rosette','Four equal circles centered at the ends of perpendicular diameters.',[pt(o,'O'),pt(v[0],'1')],ops,'90° rotational spacing','The try square fixes a right angle and the diameter gives opposite centers.','Fourfold ornament','Use equal compass openings to produce a square-symmetric motif.');
+}
+{
+ const v=ring(8,105,o),ops=vertices(8,105).ops;
+ for(const p of v)ops.push(resultCircle(p,105,'Repeat circle at bisected sector',[],[o,v[0]]));
+ addPattern(G,'Eightfold circle rosette','Repeat the reference circle at eight evenly spaced centers.',[pt(o,'O'),pt(v[0],'1')],ops,'360° / 8 = 45°','Bisect perpendicular sectors, then keep the radius unchanged.','Octagonal garden ornament','A circular motif with eightfold rotational symmetry.');
+}
+{
+ const v=ring(12,105,o),ops=vertices(12,105).ops;
+ for(const p of v)ops.push(resultCircle(p,105,'Draw circle at sector endpoint',[],[o,v[0]]));
+ addPattern(G,'Twelvefold circle rosette','Twelve equal circles on a bisected hexagonal ring.',[pt(o,'O'),pt(v[0],'1')],ops,'360° / 12 = 30°','Halve the six 60° sectors, then transfer the original radius.','Twelvefold ornament','Combine the hexagonal construction with angle bisection.');
+}
+for(const [n,k,name,description] of [
+ [5,2,'Pentagram','Five-point golden-ratio star'],
+ [6,2,'Hexagram','Two interlaced equilateral triangles'],
+ [8,2,'Double square','Two squares rotated by 45°'],
+ [8,3,'Octagram','Continuous eight-point star'],
+ [10,2,'Double pentagon','Two interlaced regular pentagons'],
+ [10,3,'Decagram','Continuous ten-point star'],
+ [12,3,'Triple square','Three squares rotated by 30°'],
+ [12,5,'Dodecagram','Continuous twelve-point star'],
+ [16,7,'Sixteen-point star','A star from four successive right-angle subdivisions'],
+ [24,5,'Twenty-four-point star','A star from the bisected hexagonal lattice']
+]){
+ const {v,ops}=vertices(n);
+ addPattern(S,name,description+'.',init,[...ops,...edges(v,k,'Trace star chord')],'{'+n+'/'+k+'}', 'Divide a circle into '+n+' equal sectors using '+([5,10].includes(n)?'the golden-ratio chord construction': [4,8,16].includes(n)?'perpendicular diameters and repeated bisection':'equal compass steps and sector bisection')+'. Connect each vertex to the vertex '+k+' steps ahead.','Radial and interlaced ornament','This is a regular star-polygon construction; its symbolic interpretation depends on context.');
+}
+for(const n of [8,12,16,24]){
+ const {v,ops}=vertices(n,115);const inn=ring(n,57.5,o,-Math.PI/2+Math.PI/n);
+ // Half-radius is a constructible midpoint. Each inner vertex lies on a sector bisector.
+ const ref=M(o,v[0]),outer=v[0];
+ ops.push(...bisect(o,outer,80,'H').map(x=>({...x,style:'construction'})),circle(o,57.5,'Transfer the half radius',[],'construction',[o,ref]));
+ for(let i=0;i<n;i++){const a=v[i],b=v[(i+1)%n],z=sub(add(a,b),o);ops.push(circle(a,115,'Swing from outer vertex'),circle(b,115,'Locate sector bisector intersection',[pt(z)]),aux(o,z,'Mark the inner vertex on half-radius circle',[pt(inn[i])]))}
+ for(let i=0;i<n;i++)ops.push(line(v[i],inn[i],'Trace inward ray'),line(inn[i],v[(i+1)%n],'Trace outward ray'));
+ addPattern(S,n+'-ray compass rose','Alternate outer points and inner sector-bisector points.',[pt(o,'O'),pt(v[0],'1')],ops,'Inner radius = R / 2','Bisect each sector and intersect the bisector with the half-radius circle. Connect alternating radii to create an outline without self-intersections.','Orientation motifs','A modern radial drafting example, not a navigational calibration.');
+}
+{
+ const v=ring(4,150),ops=vertices(4,150).ops;
+ let current=v;
+ for(let layer=0;layer<4;layer++){ops.push(...edges(current,1,'Trace square '+(layer+1)));if(layer<3){const next=current.map((a,i)=>M(a,current[(i+1)%4]));for(let i=0;i<4;i++)ops.push(...bisect(current[i],current[(i+1)%4],D(current[i],current[(i+1)%4])*.64,'M').map(x=>({...x,style:'construction'})));current=next}}
+ addPattern(Q,'Nested midpoint squares','Repeatedly connect the midpoints of a square.',[pt(o,'O'),pt(v[0],'1')],ops,'Area ratio = 1/2','Each midpoint square rotates 45° and has side length 1/√2 of its predecessor.','Recursive geometric design','Use the perpendicular-bisector construction to locate every midpoint.');
+}
+{
+ const v=ring(6,150),ops=vertices(6,150).ops;
+ let current=v;
+ for(let layer=0;layer<3;layer++){ops.push(...edges(current,1,'Trace hexagon '+(layer+1)));if(layer<2){const next=current.map((a,i)=>M(a,current[(i+1)%6]));for(let i=0;i<6;i++)ops.push(...bisect(current[i],current[(i+1)%6],D(current[i],current[(i+1)%6])*.64,'M').map(x=>({...x,style:'construction'})));current=next}}
+ addPattern(Q,'Nested midpoint hexagons','Connect the midpoint of every side through three levels.',[pt(o,'O'),pt(v[0],'1')],ops,'Area ratio = 3/4','The next hexagon has circumradius √3/2 of its predecessor and rotates by 30°.','Hex-grid design','Explore nested geometric scales using repeated midpoint constructions.');
+}
+{
+ const a=P(320,370),b=P(480,370),c=P(480,210),d=P(320,210),m=M(a,b),R=D(m,c),e=P(m[0]+R,370),f=P(e[0],210);
+ const ops=[line(a,b,'Draw the given unit side'),square(a,b,d,'Erect the first perpendicular',[pt(d)]),circle(a,D(a,b),'Transfer the side length',[pt(d)],'construction',[a,b]),square(b,a,c,'Erect the second perpendicular',[pt(c)]),circle(b,D(a,b),'Repeat the unit length',[pt(c)],'construction',[a,b]),line(c,d,'Close the square'),...bisect(a,b,100,'M').map(x=>({...x,style:'construction'})),circle(m,R,'Swing midpoint-to-corner radius',[pt(e,'E')],'construction',[m,c]),line(b,e,'Extend the baseline'),square(e,a,f,'Erect the golden rectangle edge',[pt(f)]),line(c,f,'Extend the top edge')];
+ addPattern(Q,'Golden rectangle','Extend a square by the midpoint-to-corner compass construction.',[pt(a,'A'),pt(b,'B')],ops,'Width / height = φ = (1 + √5) / 2','The extension from the midpoint has length √5 times half the original side, giving the exact golden ratio.','Proportion in design','Golden ratios are mathematical relationships, not guaranteed aesthetic preferences.');
+}
+{
+ const {v,ops}=vertices(5,150),inter=(a,b,c,d)=>add(a,mul(sub(b,a),cross(sub(c,a),sub(d,c))/cross(sub(b,a),sub(d,c))));
+ const inner=v.map((a,i)=>inter(a,v[(i+2)%5],v[(i+1)%5],v[(i+4)%5]));
+ ops.push(...edges(v,1,'Trace outer pentagon'),...edges(v,2,'Trace pentagram'));
+ // Intersections ordered cyclically around center; the last chord marks the five derived points.
+ inner.sort((a,b)=>angle(o,a)-angle(o,b));ops[ops.length-1].marks=inner.map(p=>pt(p));
+ ops.push(...edges(inner,1,'Trace inner pentagon'),...edges(inner,2,'Trace inner pentagram'));
+ addPattern(Q,'Recursive golden pentagram','Connect intersections of a pentagram to form a smaller pentagon and star.',[pt(o,'O'),pt(v[0],'1')],ops,'Diagonal / side = φ','Intersect the star diagonals. The inner regular pentagon is a scaled and rotated copy of the original.','Fivefold proportional design','Explore self-similarity through the actual intersections of the star chords.');
+}
+{
+ const v=ring(6,130),ops=vertices(6,130).ops;ops.push(...edges(v),...v.filter((_,i)=>i%2===0).map((p,i)=>line(o,p,'Draw isometric axis '+(i+1))));
+ addPattern(Q,'Isometric cube outline','Connect a hexagon to three alternating radial axes.',[pt(o,'O'),pt(v[0],'1')],ops,'Projected axis spacing = 120°','The regular hexagon and three equally spaced radii form the outline and visible edges of an isometric cube projection.','Architectural drafting','A two-dimensional projection, not a three-dimensional model.');
+}
+{
+ const v=ring(6,130),ops=vertices(6,130).ops;ops.push(...edges(v),...v.map((p,i)=>line(o,p,'Draw radial spoke '+(i+1))),...edges(v,2,'Join alternate vertices'));
+ addPattern(Q,'Triangular hexagonal lattice medallion','Connect the hexagon, radii and alternate-vertex chords.',[pt(o,'O'),pt(v[0],'1')],ops,'60° and 120° families','Equal compass steps produce equilateral triangles; chords add the two interlaced triangles.','Hexagonal garden planning','Use the resulting lattice to reason about neighboring directions.');
+}
+{
+ const c=P(450,270),s=42,A=P(450-4*s,270-2.5*s),B=add(A,[s,0]),ops=[],pts=[];
+ // This applied grid starts from given unit tick marks, as in the original survey and net lessons.
+ for(let i=0;i<=8;i++)for(let j=0;j<=5;j++)pts.push(pt(add(A,[i*s,j*s])));
+ for(let j=0;j<=5;j++)ops.push(line(add(A,[0,j*s]),add(A,[8*s,j*s]),'Trace horizontal grid line '+(j+1)));
+ for(let i=0;i<=8;i++)ops.push(square(add(A,[i*s,0]),add(A,[i*s+s,0]),add(A,[i*s,5*s]),'Trace perpendicular grid line '+(i+1)));
+ ops.push(line(A,add(A,[8*s,5*s]),'Draw major diagonal'),line(add(A,[8*s,0]),add(A,[0,5*s]),'Draw opposite diagonal'));
+ addPattern(Q,'5 × 8 proportional grid','Draft a rectangle of forty equal squares and its diagonals.',pts,ops,'Width : height = 8 : 5','The equal-unit grid gives exact perpendicular intersections. The 8:5 ratio approximates, but is not equal to, the golden ratio.','Architectural and garden layout','Modern guided design exercise using a predefined unit grid; no historical Templar attribution is asserted.');
+}
+{
+ const a=P(330,350),b=P(450,350),c=P(330,190),d=P(450,190);
+ addPattern(Q,'3–4–5 right-triangle plan','Build a rectangle from perpendicular sides of three and four units.',[pt(a,'A'),pt(b,'B'),pt(c,'C'),pt(d,'D')],[line(a,b,'Trace three-unit baseline'),square(a,b,c,'Trace four-unit perpendicular'),line(b,c,'Trace five-unit diagonal'),square(b,a,d,'Erect opposite side'),line(c,d,'Complete rectangle')],'3² + 4² = 5²','The supplied scaled unit marks define an exact Pythagorean triple.','Site layout & architecture','Guided dimensions model the rope-triangle method for checking a right angle.');
+}
+}
+
 lessons.sort((a,b)=>a.group.localeCompare(b.group));
 // Fit the complete construction (including compass sweeps) above the tool dock.
 function fitLesson(l){let pts=[];for(let o of l.initial){if(o.p)pts.push(o.p);if(o.a)pts.push(o.a);if(o.b)pts.push(o.b);if(o.r)pts.push(add(o.a,[o.r,o.r]),sub(o.a,[o.r,o.r]));}for(let o of l.ops){pts.push(o.a,o.b);if(o.base)pts.push(o.base);if(o.ref)pts.push(...o.ref);if(o.r)pts.push(add(o.a,[o.r,o.r]),sub(o.a,[o.r,o.r]));for(let m of o.marks)pts.push(m.p)}let min=[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1]))],max=[Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))],k=Math.min(1.3,820/(max[0]-min[0]||1),490/(max[1]-min[1]||1)),center=M(min,max),map=p=>add(P(450,278),mul(sub(p,center),k));let trans=o=>{let q={...o};for(let key of ['a','b','p','base'])if(o[key])q[key]=map(o[key]);if(o.r)q.r=o.r*k;if(o.ref)q.ref=o.ref.map(map);if(o.marks)q.marks=o.marks.map(trans);return q};return {...l,initial:l.initial.map(trans),ops:l.ops.map(trans)}}
@@ -81,7 +225,7 @@ function targets(o,n){let sp=spec(o,n),s='';if(sp.type==='sweep'){s=Cc(o.a,o.r,'
 function renderBoard(anim=null){let l=get(),o=op(),s=grid+l.initial.map(shape).join('')+l.ops.slice(0,step).map(doneShape).join('')+dockDraw();if(o){if(anim){let n=anim.phase,sp=spec(o,n),p=lerp(sp.from,sp.to,anim.t);if(sp.type==='sweep')s+=Apath(o.a,o.r,angle(o.a,o.b),TAU*anim.t,'trace');if(sp.type==='trace')s+=L(o.a,p,'trace');s+=actualTool(o,n,p,TAU*anim.t);if(n===0)s+=Cc(sp.to,14,'target');}else if(mode==='practice'){let sp=spec(o,phase);s+=targets(o,phase);if(drag){if(sp.type==='trace')s+=L(o.a,lerp(o.a,o.b,Math.max(0,Math.min(1,drag.progress||0))),'trace');if(sp.type==='sweep')s+=Apath(o.a,o.r,angle(o.a,o.b),drag.sweep||0,'trace');s+=actualTool(o,phase,drag.p,drag.sweep||0)}else if(phase!==0)s+=actualTool(o,phase); }else{let sp=spec(o,0);s+=Cc(sp.to,12,'target');}}else{s+=Text(P(450,30),mode==='practice'?'CONSTRUCTION MASTERED':'CONSTRUCTION COMPLETE','svg-label','middle')}paper.innerHTML=s;}
 function say(s,error=false){feedback=s;bad=error;$('feedback').textContent=s;$('feedback').classList.toggle('error',error)}
 function updateNav(){let q=$('search').value.toLowerCase(),last='';$('nav').replaceChildren();$('mobileSelect').replaceChildren();data.forEach((l,i)=>{let option=new Option(l.group.slice(0,2)+' · '+l.title+(mastered.has(l.title)?' ✓':''),i);$('mobileSelect').append(option);if(!l.title.toLowerCase().includes(q))return;if(last!==l.group){let h=document.createElement('div');h.className='eyebrow group';h.textContent=l.group;$('nav').append(h);last=l.group;}let b=document.createElement('button');b.className='lesson '+(idx===i?'active ':'')+(mastered.has(l.title)?'done':'');b.textContent=l.title;b.onclick=()=>choose(i);$('nav').append(b)});$('mobileSelect').value=idx;$('progressText').textContent=`${mastered.size} / ${data.length} mastered`;$('meter').style.width=`${100*mastered.size/data.length}%`}
-function updateUI(){let l=get(),o=op();$('quickTools').hidden=mode!=='practice'||!o;document.querySelectorAll('[data-pick]').forEach(b=>{let on=b.dataset.pick===selectedTool;b.setAttribute('aria-pressed',String(on));b.classList.toggle('active',on);b.disabled=phase!==0||playing;});$('section').textContent=l.group;$('title').textContent=l.title;$('summary').textContent=l.summary;$('formula').textContent=l.formula;$('why').textContent=l.why;$('application').textContent=l.application;$('context').textContent=l.context;$('stage').textContent=step===l.ops.length?`Completed · ${l.ops.length} / ${l.ops.length}`:`Operation ${step+1} / ${l.ops.length}`;$('toolName').textContent=o?(mode==='practice'?`Tool: ${hints||phase>0?names[o.tool]:'choose from dock'} · ${phase+1}/${phases(o)}`:names[o.tool]):'Finished';$('stepLabel').textContent=mode==='practice'?'Guided challenge':'Demonstration';$('stepTitle').textContent=o?o.title:'Well done';$('instruction').textContent=o?(mode==='practice'?hintText(o,phase):`Use the ${names[o.tool].toLowerCase()} to ${o.title.charAt(0).toLowerCase()+o.title.slice(1)}. Play the step to watch placement, alignment and motion, or advance slide by slide.`):'Review the proof below, or move on to your next lesson.';$('score').textContent=mode==='practice'?`${earned} validated gestures · ${attempts} retries`:'Watching a demonstration does not count as mastery.';$('demo').classList.toggle('active',mode==='demo');$('practice').classList.toggle('active',mode==='practice');$('playAll').textContent=playing?'■ Stop':'▶ Play All';$('playStep').disabled=playing||!o;$('prev').disabled=playing||mode==='practice'||step===0;$('next').disabled=playing||mode==='practice'||!o;$('hint').disabled=mode!=='practice'||!o;$('hint').textContent=hints?'Hide hint':'Show hint';$('nextLesson').disabled=idx===data.length-1;$('steps').replaceChildren();l.ops.forEach((o,i)=>{let b=document.createElement('button');b.textContent=`${i<step?'✓':i+1+'.'} ${o.title}`;b.className=i===step?'active':i<step?'past':'';b.disabled=mode==='practice'||playing;b.onclick=()=>{stop();step=i;phase=0;say('Ready for this slide.');updateUI();renderBoard()};$('steps').append(b)});}
+function updateUI(){let l=get(),o=op();$('lessonToSandbox').hidden=!l.sacred;$('quickTools').hidden=mode!=='practice'||!o;document.querySelectorAll('[data-pick]').forEach(b=>{let on=b.dataset.pick===selectedTool;b.setAttribute('aria-pressed',String(on));b.classList.toggle('active',on);b.disabled=phase!==0||playing;});$('section').textContent=l.group;$('title').textContent=l.title;$('summary').textContent=l.summary;$('formula').textContent=l.formula;$('why').textContent=l.why;$('application').textContent=l.application;$('context').textContent=l.context;$('stage').textContent=step===l.ops.length?`Completed · ${l.ops.length} / ${l.ops.length}`:`Operation ${step+1} / ${l.ops.length}`;$('toolName').textContent=o?(mode==='practice'?`Tool: ${hints||phase>0?names[o.tool]:'choose from dock'} · ${phase+1}/${phases(o)}`:names[o.tool]):'Finished';$('stepLabel').textContent=mode==='practice'?'Guided challenge':'Demonstration';$('stepTitle').textContent=o?o.title:'Well done';$('instruction').textContent=o?(mode==='practice'?hintText(o,phase):`Use the ${names[o.tool].toLowerCase()} to ${o.title.charAt(0).toLowerCase()+o.title.slice(1)}. Play the step to watch placement, alignment and motion, or advance slide by slide.`):'Review the proof below, or move on to your next lesson.';$('score').textContent=mode==='practice'?`${earned} validated gestures · ${attempts} retries`:'Watching a demonstration does not count as mastery.';$('demo').classList.toggle('active',mode==='demo');$('practice').classList.toggle('active',mode==='practice');$('playAll').textContent=playing?'■ Stop':'▶ Play All';$('playStep').disabled=playing||!o;$('prev').disabled=playing||mode==='practice'||step===0;$('next').disabled=playing||mode==='practice'||!o;$('hint').disabled=mode!=='practice'||!o;$('hint').textContent=hints?'Hide hint':'Show hint';$('nextLesson').disabled=idx===data.length-1;$('steps').replaceChildren();l.ops.forEach((o,i)=>{let b=document.createElement('button');b.textContent=`${i<step?'✓':i+1+'.'} ${o.title}`;b.className=i===step?'active':i<step?'past':'';b.disabled=mode==='practice'||playing;b.onclick=()=>{stop();step=i;phase=0;say('Ready for this slide.');updateUI();renderBoard()};$('steps').append(b)});}
 function stop(){playing=false;cancelAnimationFrame(raf);drag=null;}
 function choose(i){stop();selectedTool=null;idx=Number(i);step=phase=attempts=earned=0;hints=false;say(mode==='demo'?'Play a step, watch the entire construction, or enter the hands-on game.':'Select a tool, then tap the highlighted anchor.');updateNav();updateUI();renderBoard()}
 function switchMode(m){mode=m;choose(idx)}
@@ -139,3 +283,17 @@ sbPaper.addEventListener('pointerup',e=>{if(!sbDrag||sbDrag.id!==e.pointerId)ret
 sbPaper.addEventListener('pointercancel',()=>{sbDrag=null;sbRender()});sbPaper.addEventListener('lostpointercapture',()=>{if(sbDrag){sbDrag=null;sbRender()}});
 document.addEventListener('keydown',e=>{if(sbOpen&&e.key==='Escape'){sbReset();sbRefresh()}});
 sbRefresh();
+
+/* The library and lessons share one source of truth: finished result strokes. */
+const patternIndexes=data.map((l,i)=>l.sacred?i:-1).filter(i=>i>=0);
+function patternShapes(l){return l.ops.filter(o=>o.style==='result').map(o=>o.tool==='compass'?{kind:'circle',a:o.a.slice(),r:o.r}:{kind:'line',a:o.a.slice(),b:o.b.slice()})}
+function selectedPattern(){return data[Number($('patternSelect').value)]}
+function updatePattern(){const l=selectedPattern();if(!l)return;$('patternTitle').textContent=l.title;$('patternDescription').textContent=l.summary+' '+l.formula+' · '+l.ops.length+' construction operations.';$('patternPreview').innerHTML=patternShapes(l).map(s=>sbMarkup(s,{class:'sandbox-stroke'})).join('')}
+function loadPattern(i){const l=data[i];if(!l?.sacred)return;if(sbShapes.length&&!confirm('Replace the current sandbox drawing with '+l.title+'? Export your work first if needed.'))return;showSandbox(true);$('patternSelect').value=String(i);updatePattern();sbShapes.splice(0,sbShapes.length,...patternShapes(l));sbRedo.length=0;sbReset();sbRefresh(l.title+' loaded. Add strokes, undo individual strokes, or export SVG.');}
+for(const i of patternIndexes)$('patternSelect').append(new Option(data[i].title,i));
+$('patternCount').textContent=patternIndexes.length+' editable examples';
+$('patternSelect').addEventListener('change',updatePattern);
+$('loadPattern').addEventListener('click',()=>loadPattern(Number($('patternSelect').value)));
+$('learnPattern').addEventListener('click',()=>{const i=Number($('patternSelect').value);showSandbox(false);mode='demo';choose(i)});
+$('lessonToSandbox').addEventListener('click',()=>loadPattern(idx));
+updatePattern();

@@ -26,7 +26,7 @@ try{
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
   await send('Page.navigate',{url});
   for(let i=0;i<100;i++){if(await evaluate("typeof sbOpen!=='undefined' && document.readyState==='complete'").catch(()=>false))break;await sleep(50)}
-  assert.equal(await evaluate("data.length"),34);
+  assert.equal(await evaluate("data.length"),65);assert.equal(await evaluate("patternIndexes.length"),31);
   const click=async s=>evaluate('document.querySelector('+JSON.stringify(s)+').click()');
   const screen=async (board,p)=>evaluate(`(()=>{let el=document.getElementById(${JSON.stringify(board)});el.scrollIntoView({block:'center'});let q=new DOMPoint(${p[0]},${p[1]}).matrixTransform(el.getScreenCTM());return [q.x,q.y]})()`);
   const mouse=async(type,p,buttons)=>send('Input.dispatchMouseEvent',{type,x:p[0],y:p[1],button:type==='mouseMoved'?'none':'left',buttons,clickCount:1});
@@ -67,6 +67,11 @@ try{
   await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:root});await click('#sandboxExport');
   let svg;for(let i=0;i<60;i++){try{svg=await fs.readFile(path.join(root,'drafting-design.svg'),'utf8');break}catch{await sleep(100)}}assert(svg,'SVG download did not complete');assert.match(svg,/<circle /);assert.match(svg,/<path /);assert(!svg.includes('sb-grid'));
   await click('#schoolMode');await click('#sandboxMode');assert.equal(await evaluate('sbShapes.length'),4);
+  await evaluate("sbShapes.length=0;sbRefresh();document.getElementById('patternSelect').value=String(data.findIndex(l=>l.title.startsWith('Seed of Life')));updatePattern()");
+  await click('#loadPattern');assert.equal(await evaluate('sbShapes.length'),7);assert.equal(await evaluate('sbShapes.every(s=>s.kind==="circle")'),true);
+  await click('#learnPattern');assert.equal(await evaluate("get().title.startsWith('Seed of Life')"),true);assert.equal(await evaluate('sbOpen'),false);
+  await evaluate("for(const i of patternIndexes){choose(i);for(let j=0;j<=get().ops.length;j++){step=j;renderBoard();if(/NaN|Infinity/.test(paper.innerHTML))throw Error(get().title+' invalid SVG');}}");
+  await evaluate("mode='practice'");
   await click('#schoolMode');await evaluate('choose(0)');await send('Emulation.setDeviceMetricsOverride',{width:400,height:850,deviceScaleFactor:1,mobile:true});await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});await click('[data-pick="ruler"]');
   const q=await screen('paper',await lessonPoint('to'));await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:q[0],y:q[1]}]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});assert.equal(await evaluate('phase'),1);
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
