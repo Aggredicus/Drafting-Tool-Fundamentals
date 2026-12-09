@@ -112,9 +112,11 @@ Run with Node.js:
 ```sh
 node --check workshop.js
 node tests/check.mjs
+node tests/sandbox.mjs
+node tests/browser.mjs # requires Google Chrome or CHROME_BIN
 ```
 
-The regression tests verify the 34-lesson and 295-operation counts, finite operation endpoints, positive compass radii and perpendicular square operations. They do not prove every construction or validate every physical gesture. Responsive layout, actual touchscreen behavior, complete gesture coverage and hosted security checks should be verified separately. Report mathematical inaccuracies with the lesson name and operation number.
+The regression tests verify the 34-lesson and 295-operation counts, finite operation endpoints, positive compass radii and perpendicular square operations. Sandbox regression checks cover projection, intersections and vector serialization; the Chrome smoke test exercises representative guided gestures and sandbox exports. These tests do not prove every construction or validate every physical gesture. Responsive layout, actual touchscreen behavior, complete gesture coverage and hosted security checks should be verified separately. Report mathematical inaccuracies with the lesson name and operation number.
 
 ## Publishing and website integration
 

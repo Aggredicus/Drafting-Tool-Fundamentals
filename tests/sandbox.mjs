@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const code=fs.readFileSync(new URL('../workshop.js',import.meta.url),'utf8');
 const helpers=code.slice(0,code.indexOf('const pt='));
-const svg=code.slice(code.indexOf('const get='),code.indexOf('function ruler(')).split('safe=s=>')[1];
 const sandbox=code.slice(code.indexOf('const SB_W='),code.indexOf('const sbPaper='));
 const ctx=vm.createContext({});
 vm.runInContext(helpers+'\nconst safe=s=>String(s), tag=(n,a,b="")=>"<"+n+" "+Object.entries(a).map(([k,v])=>k+"=\\\""+v+"\\\"").join(" ")+">"+b+"</"+n+">";\n'+sandbox,ctx);
