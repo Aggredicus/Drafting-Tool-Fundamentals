@@ -49,7 +49,11 @@ try{
   a=await lessonPoint('from');b=await lessonPoint('to');
   await stroke('paper',[a,...Array.from({length:12},(_,i)=>a.map((x,j)=>x+(b[j]-x)*(i+1)/12))]);assert.equal(await evaluate('step'),1);
   await click('#sandboxMode');assert.equal(await evaluate('sbOpen'),true);
-  await tap('sandboxPaper',[200,200]);await tap('sandboxPaper',[400,200]);await stroke('sandboxPaper',[[200,200],[250,203],[300,199],[400,200]]);
+  await evaluate("globalThis.sbEvents=[];for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>sbEvents.push([type,e.target.id,e.button,e.isPrimary,e.clientX,e.clientY,sbAnchor,sbAlign,sbDrag&&sbDrag.p,document.getElementById('sandboxStatus').textContent]),true)");
+  await tap('sandboxPaper',[200,200]);console.log('anchor',await evaluate('JSON.stringify({sbAnchor,sbAlign,status:document.getElementById("sandboxStatus").textContent})'));
+  await tap('sandboxPaper',[400,200]);console.log('align',await evaluate('JSON.stringify({sbAnchor,sbAlign,status:document.getElementById("sandboxStatus").textContent})'));
+  await stroke('sandboxPaper',[[200,200],[250,203],[300,199],[400,200]]);
+  console.log('sandbox events',await evaluate('JSON.stringify(sbEvents)'),'errors',errors);
   assert.equal(await evaluate('sbShapes.length'),1);assert(Math.abs(await evaluate('sbShapes[0].b[1]-sbShapes[0].a[1]'))<1);
   await click('[data-sandbox-tool="square"]');await tap('sandboxPaper',[200,200]);await tap('sandboxPaper',[400,200]);await stroke('sandboxPaper',[[200,200],[202,250],[199,300],[200,350]]);
   assert.equal(await evaluate('sbShapes.length'),2);assert(Math.abs(await evaluate('sbShapes[1].b[0]-sbShapes[1].a[0]'))<1);
