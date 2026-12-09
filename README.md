@@ -6,7 +6,7 @@
 
 A free browser-based workshop from [Permaculture Works Education](https://permaculture-works-website.dillonmichaellee.workers.dev/education). The link above is the public GitHub Pages address; the workshop becomes available there after publication.
 
-**65 interactive lessons · 34 fundamentals + 31 sacred geometry examples · 3 drafting instruments · No installation required**
+**66 interactive lessons · 34 fundamentals + 32 sacred geometry examples · 3 drafting instruments · No installation required**
 
 ## About the project
 
@@ -56,7 +56,7 @@ Choose **Sandbox** at the top of the page to use the instruments without lesson 
 
 ## Sacred geometry pattern library
 
-Thirty-one additional guided examples share the same drafting engine and can be loaded as editable finished vectors into the Sandbox. Learn the construction, watch **Play All**, or load a finished design and add your own strokes.
+Thirty-two additional guided examples share the same drafting engine and can be loaded as editable finished vectors into the Sandbox. Learn the construction, watch **Play All**, or load a finished design and add your own strokes.
 
 - **Circle families:** vesica piscis, three-circle rosette, Seed of Life, 19-circle Flower of Life, 37-circle extension, Fruit of Life, Metatron’s Cube, and four-, eight- and twelvefold rosettes.
 - **Star polygons:** pentagram, hexagram, double square, octagram, double pentagon, decagram, triple square, dodecagram, sixteen- and twenty-four-point stars, and four compass roses.
@@ -73,6 +73,7 @@ The named circle patterns use the triangular-lattice definitions discussed in [M
 | 03 — Regular polygons | Inscribed triangles and squares, pentagons, hexagons, octagons, decagons and dodecagons |
 | 04 — Ratios and areas | Circle-area duplication, geometric mean, golden section and equal segment division |
 | 05 — Triangle centers | Centroid, circumcenter, incenter and orthocenter |
+| 07–09 — Sacred geometry | Circle lattices, star polygons, proportional and architectural patterns |
 | 06 — Applied drafting | Rosettes, survey offsets, scale drawings, paper nets, Moravian star panels and monochord divisions |
 
 ### From mathematics to design
@@ -126,7 +127,7 @@ node tests/sandbox.mjs
 node tests/browser.mjs # requires Google Chrome or CHROME_BIN
 ```
 
-The regression tests preserve the original 34-lesson and 295-operation counts, verify 31 additional examples, finite operation endpoints, positive compass radii and perpendicular square operations. Sandbox regression checks cover projection, intersections and vector serialization; the Chrome smoke test exercises representative guided gestures and sandbox exports. These tests do not prove every construction or validate every physical gesture. Responsive layout, actual touchscreen behavior, complete gesture coverage and hosted security checks should be verified separately. Report mathematical inaccuracies with the lesson name and operation number.
+The regression tests preserve the original 34-lesson and 295-operation counts, verify 32 additional examples, finite operation endpoints, positive compass radii and perpendicular square operations. Sandbox regression checks cover projection, intersections and vector serialization; the Chrome smoke test exercises representative guided gestures and sandbox exports. These tests do not prove every construction or validate every physical gesture. Responsive layout, actual touchscreen behavior, complete gesture coverage and hosted security checks should be verified separately. Report mathematical inaccuracies with the lesson name and operation number.
 
 ## Publishing and website integration
 

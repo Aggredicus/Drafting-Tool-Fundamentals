@@ -140,7 +140,7 @@ for(const [n,k,name,description] of [
  [10,3,'Decagram','Continuous ten-point star'],
  [12,3,'Triple square','Three squares rotated by 30°'],
  [12,5,'Dodecagram','Continuous twelve-point star'],
- [16,7,'Sixteen-point star','A star from four successive right-angle subdivisions'],
+ [16,7,'Sixteen-point star','A star from repeated bisection of right angles'],
  [24,5,'Twenty-four-point star','A star from the bisected hexagonal lattice']
 ]){
  const {v,ops}=vertices(n);

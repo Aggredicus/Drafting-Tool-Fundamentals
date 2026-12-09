@@ -26,7 +26,7 @@ try{
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
   await send('Page.navigate',{url});
   for(let i=0;i<100;i++){if(await evaluate("typeof sbOpen!=='undefined' && document.readyState==='complete'").catch(()=>false))break;await sleep(50)}
-  assert.equal(await evaluate("data.length"),65);assert.equal(await evaluate("patternIndexes.length"),31);
+  assert.equal(await evaluate("data.length"),66);assert.equal(await evaluate("patternIndexes.length"),32);
   const click=async s=>evaluate('document.querySelector('+JSON.stringify(s)+').click()');
   const screen=async (board,p)=>evaluate(`(()=>{let el=document.getElementById(${JSON.stringify(board)});el.scrollIntoView({block:'center'});let q=new DOMPoint(${p[0]},${p[1]}).matrixTransform(el.getScreenCTM());return [q.x,q.y]})()`);
   const mouse=async(type,p,buttons)=>send('Input.dispatchMouseEvent',{type,x:p[0],y:p[1],button:type==='mouseMoved'?'none':'left',buttons,clickCount:1});

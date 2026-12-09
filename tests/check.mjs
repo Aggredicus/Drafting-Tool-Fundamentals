@@ -12,7 +12,7 @@ const data = JSON.parse(lessons);
 const original=data.filter(l=>!l.sacred), sacred=data.filter(l=>l.sacred);
 assert.equal(original.length,34);
 assert.equal(original.reduce((sum,l)=>sum+l.ops.length,0),295);
-assert.equal(sacred.length,31);
+assert.equal(sacred.length,32);
 assert.equal(new Set(data.map(l=>l.title)).size,data.length);
 for(const l of sacred){assert(l.ops.some(o=>o.style==='result'),l.title);for(const o of l.ops){assert(o.marks.every(m=>m.p.every(Number.isFinite)),l.title);if(o.ref)assert(Math.abs(Math.hypot(o.ref[0][0]-o.ref[1][0],o.ref[0][1]-o.ref[1][1])-o.r)<1e-6,l.title);}}
 const find=name=>sacred.find(l=>l.title.startsWith(name));
