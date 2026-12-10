@@ -6,7 +6,7 @@
 
 A free browser-based workshop from [Permaculture Works Education](https://permaculture-works-website.dillonmichaellee.workers.dev/education). The link above is the public GitHub Pages address; the workshop becomes available there after publication.
 
-**34 interactive lessons · 295 construction operations · 3 drafting instruments · No installation required**
+**66 interactive lessons · 34 fundamentals + 32 sacred geometry examples · 3 drafting instruments · No installation required**
 
 ## About the project
 
@@ -21,7 +21,7 @@ The lessons are a modern educational reconstruction, not a transcription of hist
 1. Choose a lesson from the searchable curriculum (or the lesson selector on a small screen).
 2. Start in **Demonstration** mode. Use **Previous** and **Next** to examine each construction slide, or **Play step** to animate the placement and movement of its tool.
 3. Select **Play All** to watch the entire construction from the beginning at full speed. Select **Stop** to interrupt playback.
-4. Switch to **Hands-on game** and perform each operation yourself. Drag the appropriate tool from the dock to its anchor, align or adjust it, then trace the line or sweep the circle.
+4. Switch to **Hands-on game** and perform each operation yourself. Select the instrument by tapping its button or dock icon. Tap its anchor, then tap the alignment or radius point (dragging is still supported). Swipe along the edge or sweep the compass to complete the stroke.
 5. Read **Why it works** for the mathematical explanation and **Transfer your skill** for a practical application.
 6. Complete every operation in practice mode to earn mastery for the lesson. Use **Show hint** when needed, and **Next lesson** to continue.
 
@@ -43,7 +43,26 @@ A mouse, trackpad or touchscreen can be used for guided gestures. Landscape orie
 | Compass | Anchor the needle, set an opening, transfer a fixed length and sweep a circle. |
 | Try square | Align the stock against a baseline and trace the perpendicular blade to establish a right angle. |
 
-The guided exercises validate the motion within a tolerance and then snap successful operations to their exact calculated geometry. This is guided drafting practice, not an unrestricted CAD editor.
+The guided exercises validate the motion within a tolerance and then snap successful operations to their exact calculated geometry. This is guided drafting practice. For unrestricted geometric drawing, switch to the Sandbox workspace.
+
+## Free drafting sandbox
+
+Choose **Sandbox** at the top of the page to use the instruments without lesson targets. Select an instrument, tap its anchor, then tap a second point to define its direction or compass opening. Swipe along the straightedge or perpendicular square blade, or sweep the compass to create a circle or arc.
+
+- Snap to existing endpoints, centers, and line/full-circle intersections; optional 25-unit grid snapping.
+- Undo, redo, cancel an instrument placement, or clear the canvas after confirmation.
+- Export the drawing as a clean, scalable SVG, suitable for vector design tools. The exported coordinate system is 900 × 560 drawing units, not calibrated physical units.
+- Designs stay in the current tab while switching between lessons and sandbox. Export before refreshing or closing the page; there is no automatic sandbox persistence.
+
+## Sacred geometry pattern library
+
+Thirty-two additional guided examples share the same drafting engine and can be loaded as editable finished vectors into the Sandbox. Learn the construction, watch **Play All**, or load a finished design and add your own strokes.
+
+- **Circle families:** vesica piscis, three-circle rosette, Seed of Life, 19-circle Flower of Life, 37-circle extension, Fruit of Life, Metatron’s Cube, and four-, eight- and twelvefold rosettes.
+- **Star polygons:** pentagram, hexagram, double square, octagram, double pentagon, decagram, triple square, dodecagram, sixteen- and twenty-four-point stars, and four compass roses.
+- **Proportional and architectural patterns:** nested midpoint squares and hexagons, golden rectangle, recursive pentagram, isometric cube, triangular lattice medallion, 5 × 8 grid, and 3–4–5 triangle plan.
+
+The named circle patterns use the triangular-lattice definitions discussed in [MathWorld: Flower of Life](https://mathworld.wolfram.com/FlowerofLife.html). The historical and spiritual interpretations of these figures vary; the workshop teaches their geometry, not unverifiable origin claims or spiritual effects. Guided architectural examples explicitly use supplied unit grid marks. The library exports the final result strokes, omitting auxiliary construction circles and lines.
 
 ## Curriculum
 
@@ -54,6 +73,7 @@ The guided exercises validate the motion within a tolerance and then snap succes
 | 03 — Regular polygons | Inscribed triangles and squares, pentagons, hexagons, octagons, decagons and dodecagons |
 | 04 — Ratios and areas | Circle-area duplication, geometric mean, golden section and equal segment division |
 | 05 — Triangle centers | Centroid, circumcenter, incenter and orthocenter |
+| 07–09 — Sacred geometry | Circle lattices, star polygons, proportional and architectural patterns |
 | 06 — Applied drafting | Rosettes, survey offsets, scale drawings, paper nets, Moravian star panels and monochord divisions |
 
 ### From mathematics to design
@@ -103,9 +123,11 @@ Run with Node.js:
 ```sh
 node --check workshop.js
 node tests/check.mjs
+node tests/sandbox.mjs
+node tests/browser.mjs # requires Google Chrome or CHROME_BIN
 ```
 
-The regression tests verify the 34-lesson and 295-operation counts, finite operation endpoints, positive compass radii and perpendicular square operations. They do not prove every construction or validate every physical gesture. Responsive layout, actual touchscreen behavior, complete gesture coverage and hosted security checks should be verified separately. Report mathematical inaccuracies with the lesson name and operation number.
+The regression tests preserve the original 34-lesson and 295-operation counts, verify 32 additional examples, finite operation endpoints, positive compass radii and perpendicular square operations. Sandbox regression checks cover projection, intersections and vector serialization; the Chrome smoke test exercises representative guided gestures and sandbox exports. These tests do not prove every construction or validate every physical gesture. Responsive layout, actual touchscreen behavior, complete gesture coverage and hosted security checks should be verified separately. Report mathematical inaccuracies with the lesson name and operation number.
 
 ## Publishing and website integration
 

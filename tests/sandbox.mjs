@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const code=fs.readFileSync(new URL('../workshop.js',import.meta.url),'utf8');
+const helpers=code.slice(0,code.indexOf('const pt='));
+const sandbox=code.slice(code.indexOf('const SB_W='),code.indexOf('const sbPaper='));
+const ctx=vm.createContext({});
+vm.runInContext(helpers+'\nconst safe=s=>String(s), tag=(n,a,b="")=>"<"+n+" "+Object.entries(a).map(([k,v])=>k+"=\\\""+v+"\\\"").join(" ")+">"+b+"</"+n+">";\n'+sandbox,ctx);
+const result=vm.runInContext(`JSON.stringify({projection:sbProjection([0,0],[1,0],[3,4]),ll:sbLineIntersection({a:[0,0],b:[10,10]},{a:[0,10],b:[10,0]}),lc:sbLineCircle({a:[0,5],b:[10,5]},{a:[5,5],r:3}),cc:sbCircleCircle({a:[0,0],r:5},{a:[6,0],r:5}),svg:sbExport([{kind:'line',a:[1,2],b:[3,4]},{kind:'circle',a:[5,6],r:7},{kind:'arc',a:[10,10],r:2,start:0,span:Math.PI/2}])})`,ctx);
+const r=JSON.parse(result);assert.deepEqual(r.projection,[3,0]);assert.deepEqual(r.ll,[[5,5]]);assert.deepEqual(r.lc,[[2,5],[8,5]]);assert.deepEqual(r.cc,[[3,4],[3,-4]]);assert.match(r.svg,/<svg xmlns=/);assert.match(r.svg,/<line /);assert.match(r.svg,/<circle /);assert.match(r.svg,/<path /);assert(!r.svg.includes('sb-grid'));console.log('Sandbox projection, intersection and SVG export checks passed');
