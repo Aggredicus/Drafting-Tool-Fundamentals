@@ -26,7 +26,7 @@ try{
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
   await send('Page.navigate',{url});
   for(let i=0;i<100;i++){if(await evaluate("typeof sbOpen!=='undefined' && document.readyState==='complete'").catch(()=>false))break;await sleep(50)}
-  assert.equal(await evaluate("data.length"),66);assert.equal(await evaluate("patternIndexes.length"),32);
+  assert.equal(await evaluate("data.length"),67);assert.equal(await evaluate("patternIndexes.length"),33);
   const click=async s=>evaluate('document.querySelector('+JSON.stringify(s)+').click()');
   const screen=async (board,p)=>evaluate(`(()=>{let el=document.getElementById(${JSON.stringify(board)});el.scrollIntoView({block:'center'});let q=new DOMPoint(${p[0]},${p[1]}).matrixTransform(el.getScreenCTM());return [q.x,q.y]})()`);
   const mouse=async(type,p,buttons)=>send('Input.dispatchMouseEvent',{type,x:p[0],y:p[1],button:type==='mouseMoved'?'none':'left',buttons,clickCount:1});
@@ -70,6 +70,7 @@ try{
   await evaluate("sbShapes.length=0;sbRefresh();document.getElementById('patternSelect').value=String(data.findIndex(l=>l.title.startsWith('Seed of Life')));updatePattern()");
   await click('#loadPattern');assert.equal(await evaluate('sbShapes.length'),7);assert.equal(await evaluate('sbShapes.every(s=>s.kind==="circle")'),true);
   await click('#learnPattern');assert.equal(await evaluate("get().title.startsWith('Seed of Life')"),true);assert.equal(await evaluate('sbOpen'),false);
+  await evaluate("sbShapes.length=0;sbRefresh();choose(data.findIndex(l=>l.sriCore))");await click('#lessonToSandbox');assert.equal(await evaluate('sbShapes.length'),29);assert.equal(await evaluate("sbShapes.filter(s=>s.kind==='line').length"),27);await click('#learnPattern');assert.equal(await evaluate('get().sriCore'),true);
   await evaluate("for(const i of patternIndexes){choose(i);for(let j=0;j<=get().ops.length;j++){step=j;renderBoard();if(/NaN|Infinity/.test(paper.innerHTML))throw Error(get().title+' invalid SVG');}}");
   await evaluate("mode='practice'");
   await click('#schoolMode');await evaluate('choose(0)');await send('Emulation.setDeviceMetricsOverride',{width:400,height:850,deviceScaleFactor:1,mobile:true});await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});await click('[data-pick="ruler"]');

@@ -6,7 +6,7 @@
 
 A free browser-based workshop from [Permaculture Works Education](https://permaculture-works-website.dillonmichaellee.workers.dev/education). The link above is the public GitHub Pages address; the workshop becomes available there after publication.
 
-**66 interactive lessons · 34 fundamentals + 32 sacred geometry examples · 3 drafting instruments · No installation required**
+**67 interactive lessons · 34 fundamentals + 33 sacred geometry examples · 3 drafting instruments · No installation required**
 
 ## About the project
 
@@ -56,13 +56,19 @@ Choose **Sandbox** at the top of the page to use the instruments without lesson 
 
 ## Sacred geometry pattern library
 
-Thirty-two additional guided examples share the same drafting engine and can be loaded as editable finished vectors into the Sandbox. Learn the construction, watch **Play All**, or load a finished design and add your own strokes.
+Thirty-three additional guided examples share the same drafting engine and can be loaded as editable finished vectors into the Sandbox. Learn the construction, watch **Play All**, or load a finished design and add your own strokes.
 
 - **Circle families:** vesica piscis, three-circle rosette, Seed of Life, 19-circle Flower of Life, 37-circle extension, Fruit of Life, Metatron’s Cube, and four-, eight- and twelvefold rosettes.
 - **Star polygons:** pentagram, hexagram, double square, octagram, double pentagon, decagram, triple square, dodecagram, sixteen- and twenty-four-point stars, and four compass roses.
 - **Proportional and architectural patterns:** nested midpoint squares and hexagons, golden rectangle, recursive pentagram, isometric cube, triangular lattice medallion, 5 × 8 grid, and 3–4–5 triangle plan.
 
 The named circle patterns use the triangular-lattice definitions discussed in [MathWorld: Flower of Life](https://mathworld.wolfram.com/FlowerofLife.html). The historical and spiritual interpretations of these figures vary; the workshop teaches their geometry, not unverifiable origin claims or spiritual effects. Guided architectural examples explicitly use supplied unit grid marks. The library exports the final result strokes, omitting auxiliary construction circles and lines.
+
+### Sri Yantra (Śrī Cakra)
+
+The nine-triangle core is based on Alessandro Chiodo, [On the construction of the Śrī Yantra](https://doi.org/10.5802/crmath.163) (2021). We solved the paper's 12 symmetry-side concurrency equations numerically at the four base parameters quoted in section 2.2.2, then independently reconstructed the planar graph from the actual lesson strokes. Regression tests verify five downward and four upward triangles, 24 symmetric side concurrency conditions, seven apex-to-base coincidences, the shared circumcircle of T3 and T7, and 43 odd-coverage triangular chambers (14 + 10 + 10 + 8 + 1).
+
+The guided exercise supplies the solved base and half-width marks; it teaches drafting the triangle arrangement, not deriving those marks through the full classical Apollonius construction. The pattern includes its reference circle and bindu; outer lotus rings and gated bhūpura are not yet included. The sandbox represents the bindu with a small circle. The diagram belongs to the Hindu Śrīvidyā tradition; this is a mathematical learning exercise, not a ritual manual.
 
 ## Curriculum
 
@@ -127,7 +133,7 @@ node tests/sandbox.mjs
 node tests/browser.mjs # requires Google Chrome or CHROME_BIN
 ```
 
-The regression tests preserve the original 34-lesson and 295-operation counts, verify 32 additional examples, finite operation endpoints, positive compass radii and perpendicular square operations. Sandbox regression checks cover projection, intersections and vector serialization; the Chrome smoke test exercises representative guided gestures and sandbox exports. These tests do not prove every construction or validate every physical gesture. Responsive layout, actual touchscreen behavior, complete gesture coverage and hosted security checks should be verified separately. Report mathematical inaccuracies with the lesson name and operation number.
+The regression tests preserve the original 34-lesson and 295-operation counts, verify 33 additional examples, finite operation endpoints, positive compass radii and perpendicular square operations. Sandbox regression checks cover projection, intersections and vector serialization; the Chrome smoke test exercises representative guided gestures and sandbox exports. These tests do not prove every construction or validate every physical gesture. Responsive layout, actual touchscreen behavior, complete gesture coverage and hosted security checks should be verified separately. Report mathematical inaccuracies with the lesson name and operation number.
 
 ## Publishing and website integration
 
